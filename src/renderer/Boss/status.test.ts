@@ -48,6 +48,15 @@ describe('BOSS status', () => {
     expect([10, null].map(getMotorPosition)).toEqual(['10', '?']);
   });
 
+  it('shows a motor that does not reply as unknown', () => {
+    // #74: the collimator reports -9999999 and 0xff when a motor does not reply.
+    expect(getMotorStatus(0xff)).toEqual({
+      label: 'Unknown',
+      severity: 'warning',
+    });
+    expect(getMotorPosition(-9999999)).toBe('?');
+  });
+
   it('follows the exposure', () => {
     const integrating = ['INTEGRATING', 900, 100];
     expect(getExposureProgress(integrating, 50)).toMatchObject({

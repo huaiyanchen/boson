@@ -70,10 +70,14 @@ const MOTOR_BITS: [bit: number, label: string, severity: Severity][] = [
   [2, 'Motor off', 'normal'],
 ];
 
+// What the collimator reports when a motor does not reply (#74).
+const NO_REPLY_POSITION = -9999999;
+const NO_REPLY_STATUS = 0xff;
+
 export function getMotorStatus(value: unknown): State {
   if (value == null) return UNKNOWN;
   const number = Number(value);
-  if (!Number.isFinite(number)) return UNKNOWN;
+  if (!Number.isFinite(number) || number === NO_REPLY_STATUS) return UNKNOWN;
 
   const match = MOTOR_BITS.find(([bit]) => (number & (1 << bit)) !== 0);
   return match
@@ -84,7 +88,8 @@ export function getMotorStatus(value: unknown): State {
 export function getMotorPosition(value: unknown) {
   if (value == null) return '?';
   const number = Number(value);
-  return Number.isFinite(number) ? String(number) : '?';
+  if (!Number.isFinite(number) || number === NO_REPLY_POSITION) return '?';
+  return String(number);
 }
 
 /**
